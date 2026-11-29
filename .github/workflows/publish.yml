@@ -45,6 +45,15 @@ jobs:
       - name: Smoke test
         run: npm run smoke
 
+      - name: Check npm token is configured
+        env:
+          NPM_TOKEN_PRESENT: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NPM_TOKEN_PRESENT" ]; then
+            echo "::error::The NPM_TOKEN secret is empty or missing. In this repo go to Settings → Secrets and variables → Actions → the 'Secrets' tab → 'New repository secret' (Name: NPM_TOKEN). Note: 'Variables' or 'Environment secrets' entries are not visible to this workflow."
+            exit 1
+          fi
+
       - name: Publish to npm
         # Provenance (signed build info) can only be attached from public repos.
         run: |
