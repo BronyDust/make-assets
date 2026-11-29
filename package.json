@@ -1,0 +1,40 @@
+{
+  "name": "make-assets",
+  "version": "0.1.0",
+  "description": "Interactive CLI that turns one SVG logo into a complete favicon / PWA / app-icon set — all formats, manifest, browserconfig and a ready-to-paste HTML snippet.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "make-assets": "bin/make-assets.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "smoke": "node bin/make-assets.js examples/logo.svg --yes --out .smoke-test"
+  },
+  "preferGlobal": true,
+  "keywords": [
+    "favicon",
+    "favicons",
+    "pwa",
+    "icons",
+    "icon-generator",
+    "cli",
+    "assets",
+    "manifest",
+    "apple-touch-icon",
+    "maskable",
+    "svg"
+  ],
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "sharp": "^0.35.6"
+  }
+}
