@@ -132,11 +132,24 @@ npm install
 npm run smoke   # generates a full icon set from examples/logo.svg into .smoke-test/
 ```
 
-## Publishing
+## Releasing
 
-```bash
-npm publish
-```
+Publishing runs through GitHub Actions (`.github/workflows/publish.yml`):
+
+1. Add an npm automation/granular access token as the `NPM_TOKEN` secret —
+   repo **Settings → Secrets and variables → Actions**.
+2. Bump the version and push the tag:
+
+   ```bash
+   npm version patch   # or minor / major
+   git push --follow-tags
+   ```
+
+3. The workflow verifies the tag matches `package.json`, runs a smoke test and
+   publishes with provenance (attached automatically for public repos).
+
+Manual re-publishes (same version rules apply) are possible via the
+**Run workflow** button — `workflow_dispatch`.
 
 The published package contains only `bin/`, `src/`, `README.md` and `LICENSE`
 (see the `files` field in `package.json`).
