@@ -23,7 +23,8 @@ jobs:
 
       - name: Set up Node.js
         # Node 24 ships npm >= 11.5.1, required for trusted publishing.
-        uses: actions/setup-node@v6
+        # v7: no dummy NODE_AUTH_TOKEN fallback (v6 could confuse .npmrc auth).
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
