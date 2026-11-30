@@ -108,10 +108,37 @@ make-assets logo.svg \
     --radius <0-50>    corner radius, % of icon size (default 20)
     --mstile           also generate Windows tiles
     --no-manifest      favicons only — skip PWA icons and site.webmanifest
+-c, --config <path>    config file to use instead of the quiz
 -y, --yes              no prompts, use defaults / flags
 -V, --version          print version
 -h, --help             help
 ```
+
+## Config file (.assetsmake)
+
+If a `.assetsmake` file exists next to the logo or in the current directory,
+the interactive quiz is skipped and all settings come from this YAML file.
+Every field is required and CLI flags are ignored. A ready example lives in
+[examples/assetsmake.example.yml](examples/assetsmake.example.yml); any file
+can also be passed explicitly with `--config <path>`.
+
+```yaml
+name: My App               # manifest name
+shortName: MyApp           # home-screen label
+favicon: true              # favicon.ico / PNG / favicon.svg / apple-touch-icon
+pwa: true                  # android-chrome, maskable icons, site.webmanifest
+mstile: false              # Windows tiles + browserconfig.xml
+background: "#0ea5e9"      # color behind the logo
+themeColor: "#0ea5e9"      # browser UI / manifest theme_color
+backgroundColor: "#0f172a" # manifest background_color (splash screen)
+tileColor: "#0f172a"       # Windows tile color
+radius: 20                 # corner radius, % of icon size (0–50)
+padding: 80                # share of the tile filled by the logo, % (10–100)
+outDir: ./public/icons     # output directory
+```
+
+Missing or unknown fields are reported as errors, so typos don't silently
+fall back to defaults.
 
 ## По-русски
 
@@ -124,6 +151,10 @@ make-assets logo.svg \
 npm i -g make-assets
 make-assets ./logo.svg
 ```
+
+Если рядом с логотипом или в корне проекта лежит файл `.assetsmake` (YAML, все поля
+обязательны), интерактивный квиз пропускается и все настройки берутся из него —
+шаблон: `examples/assetsmake.example.yml`.
 
 ## Development
 

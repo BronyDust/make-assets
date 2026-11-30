@@ -1,0 +1,14 @@
+# make-assets config — copy to `.assetsmake` (next to your logo or in the
+# project root) to skip the interactive quiz. Every field is required.
+name: Smoke App            # manifest name
+shortName: Smoke           # home-screen label
+favicon: true              # favicon.ico / PNG / favicon.svg / apple-touch-icon
+pwa: true                  # android-chrome, maskable icons, site.webmanifest
+mstile: false              # Windows tiles + browserconfig.xml
+background: "#0ea5e9"      # color behind the logo
+themeColor: "#0ea5e9"      # browser UI / manifest theme_color
+backgroundColor: "#0f172a" # manifest background_color (splash screen)
+tileColor: "#0f172a"       # Windows tile color
+radius: 20                 # corner radius, % of icon size (0–50)
+padding: 80                # share of the tile filled by the logo, % (10–100)
+outDir: .smoke-test-config # output directory
