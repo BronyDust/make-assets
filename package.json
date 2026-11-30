@@ -1,6 +1,6 @@
 {
   "name": "make-assets",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Interactive CLI that turns one SVG logo into a complete favicon / PWA / app-icon set — all formats, manifest, browserconfig and a ready-to-paste HTML snippet.",
   "type": "module",
   "license": "MIT",
