@@ -9,6 +9,7 @@ on:
 permissions:
   contents: read
   id-token: write # trusted publishing (OIDC) — no NPM_TOKEN secret
+  deployments: write # record publishes in the repo sidebar
 
 concurrency:
   group: npm-publish
@@ -47,7 +48,49 @@ jobs:
       - name: Smoke test
         run: npm run smoke
 
+      - name: Create deployment record
+        id: deploy
+        uses: actions/github-script@v9
+        with:
+          script: |
+            // Short ref ("v1.2.3" / "master") — what the deployments UI displays
+            const ref = context.ref.replace(/^refs\/(tags|heads)\//, '');
+            const { data } = await github.rest.repos.createDeployment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref,
+              environment: 'npm',
+              auto_merge: false,
+              required_contexts: [] // don't wait for other checks
+            });
+            core.setOutput('id', data.id);
+
       - name: Publish to npm
         # Auth is a short-lived OIDC token bound to this repo + workflow file.
         # Provenance is attached automatically for public repos.
         run: npm publish --access public
+
+      - name: Mark deployment successful
+        if: success() && steps.deploy.outputs.id
+        uses: actions/github-script@v9
+        with:
+          script: |
+            await github.rest.repos.createDeploymentStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              deployment_id: Number(${{ steps.deploy.outputs.id }}),
+              state: 'success',
+              environment_url: 'https://www.npmjs.com/package/make-assets'
+            });
+
+      - name: Mark deployment failed
+        if: failure() && steps.deploy.outputs.id
+        uses: actions/github-script@v9
+        with:
+          script: |
+            await github.rest.repos.createDeploymentStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              deployment_id: Number(${{ steps.deploy.outputs.id }}),
+              state: 'failure'
+            });
