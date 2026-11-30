@@ -8,7 +8,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm provenance
+  id-token: write # trusted publishing (OIDC) — no NPM_TOKEN secret
 
 concurrency:
   group: npm-publish
@@ -19,14 +19,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        # Node 24 ships npm >= 11.5.1, required for trusted publishing.
+        uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
-          cache: npm
+          package-manager-cache: false # never use caching in release builds
 
       - name: Verify tag matches package version
         if: github.ref_type == 'tag'
@@ -45,22 +46,7 @@ jobs:
       - name: Smoke test
         run: npm run smoke
 
-      - name: Check npm token is configured
-        env:
-          NPM_TOKEN_PRESENT: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -z "$NPM_TOKEN_PRESENT" ]; then
-            echo "::error::The NPM_TOKEN secret is empty or missing. In this repo go to Settings → Secrets and variables → Actions → the 'Secrets' tab → 'New repository secret' (Name: NPM_TOKEN). Note: 'Variables' or 'Environment secrets' entries are not visible to this workflow."
-            exit 1
-          fi
-
       - name: Publish to npm
-        # Provenance (signed build info) can only be attached from public repos.
-        run: |
-          if [ "${{ github.event.repository.private }}" = "true" ]; then
-            npm publish --access public
-          else
-            npm publish --provenance --access public
-          fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # Auth is a short-lived OIDC token bound to this repo + workflow file.
+        # Provenance is attached automatically for public repos.
+        run: npm publish --access public

@@ -4,6 +4,10 @@
   "description": "Interactive CLI that turns one SVG logo into a complete favicon / PWA / app-icon set — all formats, manifest, browserconfig and a ready-to-paste HTML snippet.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BronyDust/make-assets.git"
+  },
   "bin": {
     "make-assets": "bin/make-assets.js"
   },

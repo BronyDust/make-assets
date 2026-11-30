@@ -134,10 +134,13 @@ npm run smoke   # generates a full icon set from examples/logo.svg into .smoke-t
 
 ## Releasing
 
-Publishing runs through GitHub Actions (`.github/workflows/publish.yml`):
+Publishing runs through GitHub Actions (`.github/workflows/publish.yml`) using
+npm trusted publishing (OIDC) — no `NPM_TOKEN` secret is involved:
 
-1. Add an npm automation/granular access token as the `NPM_TOKEN` secret —
-   repo **Settings → Secrets and variables → Actions**.
+1. One-time setup on npmjs.com: open the package → **Settings → Trusted
+   Publisher** → **GitHub Actions** and fill in:
+   - Owner / Repository: `BronyDust/make-assets`
+   - Workflow filename: `publish.yml`
 2. Bump the version and push the tag:
 
    ```bash
@@ -146,7 +149,11 @@ Publishing runs through GitHub Actions (`.github/workflows/publish.yml`):
    ```
 
 3. The workflow verifies the tag matches `package.json`, runs a smoke test and
-   publishes with provenance (attached automatically for public repos).
+   publishes. Auth is a short-lived OIDC token bound to this repo + workflow
+   file; provenance is attached automatically (public repos).
+
+A freshly added trusted publisher must complete its first successful publish
+within 48 hours, otherwise the configuration expires.
 
 Manual re-publishes (same version rules apply) are possible via the
 **Run workflow** button — `workflow_dispatch`.
